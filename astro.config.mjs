@@ -16,8 +16,8 @@ export default defineConfig({
 			// One product, two names: each language shows only its own (see BRAND.md in the app repository).
 			title: { en: 'Cadenza', 'zh-CN': '随言' },
 			description: 'Local-first voice input for macOS. Hold a shortcut, speak, and the text is typed at your cursor.',
-			logo: { src: './src/assets/logo.svg', alt: '' },
-			favicon: '/favicon.svg',
+			logo: { src: './public/plush/wave.webp', alt: '' },
+			favicon: '/favicon.png',
 			defaultLocale: 'root',
 			locales: {
 				root: { label: 'English', lang: 'en' },
@@ -29,12 +29,6 @@ export default defineConfig({
 			plugins: [starlightLinksValidator({ errorOnRelativeLinks: false })],
 			head: [
 				{ tag: 'script', content: newWindowLinksScript },
-				// First visit from outside the site on a Chinese browser: show the Chinese home page. Choosing English later is respected.
-				{
-					tag: 'script',
-					content:
-						"(function(){try{var b='/cadenza-site';var p=location.pathname.replace(/\\/+$/,'');if((p===b||p==='')&&(navigator.language||'').toLowerCase().indexOf('zh')===0&&!(document.referrer&&document.referrer.indexOf(location.origin)===0)){location.replace(b+'/zh-cn/')}}catch(e){}})();",
-				},
 			],
 			sidebar: [
 				{

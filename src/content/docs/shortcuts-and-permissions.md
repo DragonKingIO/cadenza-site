@@ -41,6 +41,9 @@ If a combination is refused, Cadenza says why and the Shortcut page suggests a f
 | **Accessibility** | To find the focused text field and type the result. |
 | **Input Monitoring** | To notice the global shortcut while another app is in front. |
 | **Speech Recognition** | Only if you use Apple's built-in recognition. |
+| Screen Recording | Optional, for screenshots and text recognition from the screen. |
+
+Launch the app from Applications before granting permissions. If the app is missing from a permission list, use the setup guide or **Settings → Privacy** to open the relevant pane. Drag the app icon from the helper panel into the list.
 
 Settings → **Privacy** lists each permission and its state. A button appears only when a permission still needs attention.
 

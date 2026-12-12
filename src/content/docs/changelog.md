@@ -3,6 +3,34 @@ title: Changelog
 description: What changed in each version.
 ---
 
+## 1.3.9 — early preview
+
+- Settings and the menu bar panel now share plush icons and bolder labels. Sidebar text stays readable in dark mode even when another window is active.
+- The default recording indicator is a plush waveform. Choose a simple waveform or an available animated character in **Settings → General**. Your existing choice is preserved. A label shows when recording ends and recognition is in progress.
+- Speech settings show how many local models are installed and put the active one first. Vocabulary search cancels old queries as you type. Hidden windows do less work.
+
+![The new recording indicator with its blue and cream waveform](/cadenza-site/plush/recording.png)
+
+[Download the Mac app](../download/) · [First-run guide](../getting-started/)
+
+## 1.3.8 — early preview
+
+- Eight more interface languages are available. See [language choices and translation status](../getting-started/). Recognition language is a separate setting. Speech settings warn if a local model does not cover it.
+- A click, right-click or Control-click on the menu bar icon opens the same panel. Option-click opens the classic menu.
+- The setup guide helps you grant permissions. Short fragments separated by pauses are less likely to turn into separate sentences. A crash involving Caps Lock and a paired remote was fixed.
+
+## 1.3.7 — early preview
+
+The new menu bar panel lets you start or pause dictation, change the engine or microphone, copy the last result and open Settings. The input page redraws less often.
+
+## 1.3.6 — early preview
+
+Cadenza now lives in the menu bar by default. Turn the Dock icon back on in **Settings → General**. Settings are grouped by task and the app keeps backup copies of your preferences.
+
+## 1.3.5 — early preview
+
+Recording works again on affected multichannel microphones. Pressing the toggle shortcut during recognition keeps the pending result. Cancelling a model download cleans up temporary files.
+
 ## 1.3.4 — early preview
 
 - **The keyboard shortcut keeps working after you use the voice remote.** The Mac could keep treating one of the remote's keys as held down, so Left Option did not start dictation again until Cadenza was restarted.

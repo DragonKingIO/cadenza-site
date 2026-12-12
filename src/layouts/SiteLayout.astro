@@ -2,7 +2,7 @@
 import { newWindowLinksScript } from '../lib/link-policy.js';
 import '../styles/site.css';
 import Icon from '../components/Icon.astro';
-import Logo from '../components/Logo.astro';
+import Plush from '../components/Plush.astro';
 import { href, localized, REPO, ORIGIN } from '../site';
 import type { Content } from '../i18n/en';
 
@@ -18,6 +18,7 @@ const { t, page, title, description, path } = Astro.props;
 const lang = t.lang;
 const otherLang = lang === 'en' ? 'zh' : 'en';
 const links = [
+	{ key: 'features', label: t.nav.features, to: localized(lang, '/#workflow') },
 	{ key: 'docs', label: t.nav.docs, to: localized(lang, '/getting-started/') },
 	{ key: 'download', label: t.nav.download, to: localized(lang, '/download/') },
 	{ key: 'privacy', label: t.nav.privacy, to: localized(lang, '/privacy/') },
@@ -31,10 +32,18 @@ const og = `${ORIGIN}${href(lang === 'zh' ? '/og-zh.png' : '/og-en.png')}`;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		{page === 'home' && lang === 'en' && (
+			<script is:inline define:vars={{ zhHome: localized('zh', '/') }}>
+				// Preserve explicit language changes and other in-site navigation.
+				if (/^zh(-|$)/i.test(navigator.language) && !document.referrer.startsWith(location.origin + '/')) {
+					location.replace(zhHome + location.search + location.hash);
+				}
+			</script>
+		)}
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="color-scheme" content="light dark" />
-		<link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+		<link rel="icon" href={href('/favicon.png')} type="image/png" />
 		<link rel="alternate" hreflang="en" href={`${ORIGIN}${localized('en', path)}`} />
 		<link rel="alternate" hreflang="zh-CN" href={`${ORIGIN}${localized('zh', path)}`} />
 		<link rel="canonical" href={`${ORIGIN}${localized(lang, path)}`} />
@@ -42,22 +51,26 @@ const og = `${ORIGIN}${href(lang === 'zh' ? '/og-zh.png' : '/og-en.png')}`;
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={og} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={t.meta.homeTitle} />
 		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 	<body class:list={['site', t.lang === 'zh' ? 'zhpage' : 'enpage']}>
+		<a class="skip" href="#content">{lang === 'zh' ? '跳到正文' : 'Skip to content'}</a>
 		<header class="bar" id="bar">
 			<div class="wrap bar-in">
 				<a class="brand" href={localized(lang, '/')} aria-label={t.name}>
-					<Logo size={28} />
+					<Plush name="wave" size={47} eager />
 					<b>{t.name}</b>
 				</a>
 				<button class="menu-btn" type="button" aria-expanded="false" aria-controls="links" id="menu-btn">{t.nav.menu}</button>
-				<nav class="links" id="links" aria-label="Main">
+				<nav class="links" id="links" aria-label={lang === 'zh' ? '主导航' : 'Main'}>
 					{links.map((l) => <a href={l.to} aria-current={l.key === page ? 'page' : undefined}>{l.label}</a>)}
 				</nav>
 				<div class="tools">
-					<a class="lang" href={localized(otherLang, path)} hreflang={otherLang === 'zh' ? 'zh-CN' : 'en'} lang={otherLang === 'zh' ? 'zh-CN' : 'en'}>{t.nav.otherLabel}</a>
-					<a class="btn ghost sm" href={REPO} rel="noopener"><Icon name="code" />GitHub</a>
+					<a class="lang" href={localized(otherLang, path)} hreflang={otherLang === 'zh' ? 'zh-CN' : 'en'} lang={otherLang === 'zh' ? 'zh-CN' : 'en'}><Icon name="globe" />{t.nav.otherLabel}</a>
+					<a class="btn ghost sm" href={REPO} rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.23 1.88.88 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.63 7.63 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>GitHub</a>
 				</div>
 			</div>
 		</header>
@@ -66,7 +79,7 @@ const og = `${ORIGIN}${href(lang === 'zh' ? '/og-zh.png' : '/og-en.png')}`;
 			<div class="wrap">
 				<div class="cols">
 					<div>
-						<a class="brand" href={localized(lang, '/')}><Logo size={26} /><b>{t.name}</b></a>
+						<a class="brand" href={localized(lang, '/')}><Plush name="wave" size={42} /><b>{t.name}</b></a>
 						<p class="tagline">{t.footer.tagline}</p>
 						<p class="tagline">{t.footer.meta}</p>
 					</div>
@@ -96,6 +109,20 @@ const og = `${ORIGIN}${href(lang === 'zh' ? '/og-zh.png' : '/og-en.png')}`;
 			(function () {
 				var nav = document.getElementById('bar'), btn = document.getElementById('menu-btn');
 				if (!nav || !btn) return;
+				nav.classList.add('interactive');
+				function closeMenu() {
+					nav.classList.remove('open');
+					btn.setAttribute('aria-expanded', 'false');
+				}
+				document.addEventListener('keydown', function (event) {
+					if (event.key === 'Escape' && nav.classList.contains('open')) {
+						closeMenu();
+						btn.focus();
+					}
+				});
+				document.addEventListener('click', function (event) {
+					if (!nav.contains(event.target) || event.target.closest('a')) closeMenu();
+				});
 				btn.addEventListener('click', function () {
 					var open = nav.classList.toggle('open');
 					btn.setAttribute('aria-expanded', open ? 'true' : 'false');

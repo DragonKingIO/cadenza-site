@@ -1,4 +1,5 @@
 ---
+import Plush from '../components/Plush.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { localized, REPO } from '../site';
 import type { Content } from '../i18n/en';
@@ -12,6 +13,7 @@ const toc = [a.name, a.idea, a.how, a.principles, a.platforms, a.license];
 <SiteLayout t={t} page="about" title={t.meta.aboutTitle} description={t.meta.aboutDesc} path="/about/">
 	<section class="pagehead-band">
 		<div class="wrap pagehead">
+			<Plush name="book" size={130} eager />
 			<p class="kicker">{a.eyebrow}</p>
 			<h1 class="page">{a.title}</h1>
 			<p class="lede">{a.lede}</p>

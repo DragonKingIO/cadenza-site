@@ -25,53 +25,53 @@ there is no Xcode project. Local speech models run through [sherpa-onnx](https:/
 ./cadenza/build.sh --stage-only             # builds cadenza/build/stage.noindex/Cadenza.app.zip
 ```
 
-`--stage-only` does not install anything and works without the maintainer's signing certificate: the package is signed ad
-hoc. Plain `./cadenza/build.sh` installs over `/Applications/随言.app` and is for maintainers; it refuses to run without the
-real signing identity so that a stray build can never replace the signature the installed app's privacy permissions are
-tied to. `CADENZA_SIGN_IDENTITY=<id>` selects another certificate; `-` means ad hoc.
+`--stage-only` installs nothing and works without the maintainer's certificate (the package is signed ad hoc).
+`--install` is for maintainers: it replaces the installed app. `CADENZA_SIGN_IDENTITY=<id>` selects another certificate;
+`-` means ad hoc.
 
-The staged app is a zip on purpose, so that no launchable copy sits in your checkout. To run it, unzip into a temporary
-directory, use it, then delete it:
+### Run a staged build
 
 ```sh
-T=$(mktemp -d) && unzip -q cadenza/build/stage.noindex/Cadenza.app.zip -d "$T"
-"$T"/*.app/Contents/MacOS/Cadenza --selftest
+./cadenza/tools/with-staged-app.sh --inspect-page=1     # a settings page, with a temporary data folder
 ```
 
-### Names you will see in the code
-
-The product is **Cadenza** (English) and **随言** (Simplified Chinese); user-visible names always come from `Brand.name`.
-The executable, Bundle ID (`local.cadenza.app`), Keychain service and support folder (`~/Library/Application Support/Cadenza`)
-all use the current name. Installs from before the rename keep working: `LegacyMigration.swift` moves the old folder,
-preferences and saved credentials once (macOS may ask once to allow access to the old Keychain items; choose Always Allow).
-The permissions the app needs (microphone, accessibility, input monitoring, screen recording) are granted again once, because
-macOS ties them to the Bundle ID. The code that recognises Keychain labels written under retired product names (`Capsule.swift`)
-also stays.
+Launch a staged copy only through this helper: it refuses a package built from other sources, accepts only modes that never ask macOS for permissions, and a copy
+signed differently from the installed app that asks makes macOS drop the installed app's grants. To keep the data of such a copy from one run to the
+next, add `--data-dir="$HOME/Library/Application Support/Cadenza-dev"` (an absolute path). That moves the settings, models,
+logs and preferences there and keeps credentials in memory. It does not separate permissions: macOS keeps one record for
+each Bundle ID. Turn the same global shortcut or the same local API port on in only one of the two copies.
 
 ## Test
 
-Run every suite before a pull request. Each prints `failures=0` when it passes:
+Before a pull request:
 
 ```sh
-BIN="$T"/*.app/Contents/MacOS/Cadenza
-"$BIN" --selftest                      # main suite
-"$BIN" --selftest-settings-ui
-"$BIN" --selftest-settings-polish
-"$BIN" --selftest-status-menu
-"$BIN" --selftest-asr-settings
-"$BIN" --selftest-asr-entry
-"$BIN" --selftest-local-model
-"$BIN" --selftest-trigger-stage2
-"$BIN" --check-brand-resources         # both languages have the same keys
+python3 cadenza/tools/check-rules.py           # project rules; --list says what each protects
+./cadenza/tools/with-staged-app.sh --suites    # every self-test suite, against the staged package
 ./cadenza/trigger-state-machine/run-tests.sh
 ```
 
-- Self-tests, previews, benchmarks and `--check-*` runs never ask macOS about permissions (`src/TCC.swift`): a build signed differently from the installed app (ad hoc) that does so makes macOS reset the installed app's Accessibility, Input Monitoring and Screen Recording grants. Ask for permissions only through `TCC`; `tools/check-tcc-calls.sh` enforces it. Do not launch a staged build without one of those flags.
 - `--selftest-models-ui` opens the real settings window on a scratch configuration and an in-memory Keychain, and drives the "My AI models" controls (add, type a name, switch consent, save and delete a key, delete with confirmation) through the accessibility tree, as VoiceOver would. It needs a logged-in graphical session, so it is not in CI; run it by hand after changing that page. `--selftest-sidebar-click` does the same for the sidebar.
-- Self-tests never open windows and use isolated configuration. They do write lines into the local log file.
 - `--selftest-local-model-real` runs a real installed model on speech synthesized by macOS `say`. It skips itself when no
   model is installed. Download models inside the app (Settings → Speech → Local models).
 - Tests with a fake recorder or fake socket prove the protocol, not a real microphone or provider. Say which you ran.
+
+### Permission helper and launch location
+
+`PermissionGuide.swift` handles Accessibility, Input Monitoring and Screen Recording: it asks macOS (so that the app is
+listed), opens the System Settings page and shows a floating panel whose app icon can be dragged into the list.
+`LaunchLocation.swift` asks to move a copy that runs from a disk image, the Downloads folder or a translocated path.
+Test and preview runs ask the system nothing and cannot be dragged; to draw the states:
+
+```sh
+./cadenza/tools/with-staged-app.sh --preview-brand-page=permission-guide-accessibility --preview-brand-output=/tmp/guide.png
+./cadenza/tools/with-staged-app.sh --preview-brand-page=permission-guide-inputMonitoring --preview-permission-state=stale --preview-brand-output=/tmp/stale.png
+./cadenza/tools/with-staged-app.sh --preview-brand-page=onboarding-2 --preview-launch-location=downloads --preview-brand-output=/tmp/wizard.png
+./cadenza/tools/with-staged-app.sh --preview-brand-page=launch-location-diskImage --preview-brand-output=/tmp/move.png
+```
+
+Whether System Settings accepts the drag can only be checked by hand, with a copy that has its own Bundle ID. Never do it
+with a staged build under `local.cadenza.app`: it would replace the installed app's entry.
 
 ## Measure accuracy
 
@@ -83,50 +83,49 @@ new model: keep a change only if it measurably helps.
 ## Preview the interface
 
 ```sh
-"$BIN" --preview-brand-page=engines --preview-engine-tab=tuning \
+./cadenza/tools/with-staged-app.sh --preview-brand-page=engines --preview-engine-tab=tuning \
        --preview-brand-output=/tmp/engines.png --preview-brand-height=1100 --ui-language=zh-Hans
 ```
 
-Pages: `onboarding-1…`, `engines`, `engines-local`, `general`, `developer`, `capsule-record`, `capsule-error` and more
-(`BrandPreview.swift`). Previews render off-screen with temporary configuration: no shortcut listeners, no recording, no
-network.
+Pages are listed in `src/BrandPreview.swift`. Previews render off-screen with temporary configuration: no shortcut
+listeners, no recording, no network.
 
-## Layout
+## Interface languages
 
-| Path | Contents |
-|---|---|
-| `src/` | All app source, plus `*Fixtures.swift` self-test suites |
-| `src/ASRCore.swift`, `ASRWire.swift`, `CloudASRRecorder.swift`, `*Provider.swift` | Cloud providers and their wire formats |
-| `src/LocalASR.swift`, `LocalModelCatalog.swift`, `LocalModelCenter.swift` | Local models: loading, catalog, download |
-| `src/VoicePipeline*.swift`, `HotkeyCenter.swift`, `Shortcut.swift` | Hold-to-talk pipeline and shortcut handling |
-| `src/MainSettingsView.swift`, `*View.swift` | SwiftUI settings and onboarding |
-| `src/LocalAPI*.swift` | Loopback developer API ([LOCAL-API.md](/cadenza-site/developers/local-api/)) |
-| `resources/` | Localized strings, brand assets (`resources/brand`), illustrations |
-| `trigger-state-machine/` | The trigger state machine, a separate Swift package with its own tests |
-| `docs/` | Technical documentation |
-| `tools/` | Helper scripts, including `check-no-secrets.sh` |
+The interface ships in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French,
+Brazilian Portuguese and Russian. "Follow system" (the default) takes the first language of the macOS list that the app has,
+and English when it has none; see `AppLanguage.bestMatch` in `src/Brand.swift`.
 
-## Adding a language
+The recognition language (`recognitionLocale`) is a separate setting. A new configuration takes the first language of the macOS
+list that `SFSpeechRecognizer` supports, else `en-US` (`src/RecognitionLanguage.swift`). It does not follow the interface
+language chosen in the app, and saved configurations are never changed.
 
-The app currently ships English and Simplified Chinese, and the language list is **not yet data-driven**. A translation is
-more than a strings file: the list of languages is written out in code in several places. Today a third language needs:
+Only English and Simplified Chinese were written by the maintainer. **The other translations were produced by machine and have
+not been reviewed by native speakers**; corrections are very welcome. The privacy notice and terms exist in English and
+Simplified Chinese only, and every other interface shows the English ones.
 
-1. `resources/<code>.lproj/Localizable.strings` and `InfoPlist.strings`, translated from `resources/en.lproj`. Keep every key,
-   keep `%@`/`%d`/`%.1f` placeholders in the same order, and keep product names out of the strings (they come from
-   `Brand.name`).
-2. A new case in `AppLanguage` and its title key (`src/Brand.swift`), the language list inside `L10n.verifyResources` (it
-   currently compares English with Simplified Chinese only), the bundled copies in `build.sh`, the localized privacy and terms
-   documents (`PRIVACY.<code>.md`, `TERMS.<code>.md`, see `PrivacySupport.swift`), and the per-language names in
-   `LocalModelCatalog.swift`.
-3. `--check-brand-resources` must pass, and the busiest pages should be previewed with `--ui-language=<code>`.
+### Adding or changing a string
 
-Making the language list data-driven, so that a translation is only a strings file plus one table entry, is on the roadmap
-and would be a very welcome contribution. If you want to translate, open an **Add a language** issue first so that we can
-coordinate this work.
+Add the key to `resources/en.lproj` and `resources/zh-Hans.lproj`, then run `tools/sync-strings.py`: it copies the English
+text into the other languages under a "Not translated yet" comment. Translate what you can. A translation may reorder
+arguments (`%2$@`), but not add, drop or retype them.
+
+### Adding a language
+
+1. `resources/<code>.lproj/` with `Localizable.strings`, `InfoPlist.strings` (app name and permission prompts) and
+   `Catalog.strings` (the `model.<id>.name` and `.summary` of every built-in model).
+2. A case in `AppLanguage` (`src/Brand.swift`), the code in `CFBundleLocalizations` (`build.sh`), and `language.self` in the
+   new table: the name of the language in that language. Chinese and Japanese names also need `language.name.<code>` in
+   every table, for interfaces that do not use Chinese characters.
+3. Optionally, the language in the `name` and `description` of the packs in `vocab/` (missing ones show in English).
+4. `--check-brand-resources` must pass, and the busiest pages should be previewed with `--ui-language=<code>`.
+
+Right-to-left languages need layout work first. If you want to translate, open an **Add a language** issue so that we can
+coordinate.
 
 ## Adding a local model
 
-Edit `LocalModelCatalog.builtin` and keep `docs/models-manifest.example.json` identical (a test compares them). A model
+Edit `LocalModelCatalog.builtin` (and `docs/models-manifest.example.json`, which a test compares with it). A model
 needs a compatible license, download size, SHA-256 of every file, the files the loader requires and the languages it
 covers. Run `--accuracy-benchmark` against the recommended model and put the numbers in your pull request; also report
 speed, memory and whether it writes punctuation. The app never downloads a model without the user's action.

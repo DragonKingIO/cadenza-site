@@ -39,11 +39,10 @@ source commit in `SYNCED_FROM.txt`. Commit the result. To change the text, edit 
 
 ## The intro video
 
-The home page opens with a 15-second video, one per language: `public/video/intro-en.mp4` and `public/video/intro-zh.mp4`
+The home page offers a 15-second video, one per language: `public/video/intro-en.mp4` and `public/video/intro-zh.mp4`
 (H.264 with the original soundtrack, about 4 MB each, `faststart`), and `public/video/intro-poster.jpg` (its first frame). It is
-self-hosted, so no third-party player or script is involved. It plays muted and looping once the page is visible; "Sound on" unmutes
-it. Visitors who prefer reduced motion or save data get the poster and native controls instead, and nothing is downloaded until they
-press play.
+self-hosted, so no third-party player or script is involved. The visitor starts the video explicitly. The native player opens in a dialog and pauses on close.
+Without JavaScript the link opens the MP4 directly.
 
 To replace it, render the new version, then remux without re-encoding so playback can start while it downloads, and strip metadata:
 `ffmpeg -i in.mp4 -c copy -map_metadata -1 -movflags +faststart public/video/intro-en.mp4`. Keep each file small (a few MB):
@@ -53,15 +52,16 @@ every version stays in Git history forever. A longer video belongs on YouTube or
 ## Design
 
 The home, download and about pages are custom Astro pages (`src/pages`, `src/components`, `src/layouts`); the documentation is
-Starlight. The look is light and plain, for people who read code: paper-white pages, ink-green text, jade only as an accent, thin
-rules instead of shadows, monospace for small facts, dark code blocks; no web fonts and no images besides the logo and the intro
-video. The home page has the headline and the video side by side, a ruled grid of four features, local models versus your own
-cloud account, and an open-source band with the build commands. All copy for the three pages
-lives in `src/i18n/en.ts` and `src/i18n/zh.ts` (same shape, keep them in step); styles are in `src/styles/site.css`.
+Starlight. The blue and ivory icons come from the public app’s settings artwork. The hero is an original illustration
+based on the microphone and waveform. The two WebP sizes, icons and recording preview live in `public/plush`.
+Nunito is bundled locally under the SIL Open Font License. No font requests go to a third party.
 
-The download page shows the latest GitHub release, read once at build time (`src/lib/release.ts`), so visitors' browsers make no
-request to GitHub; the daily scheduled build keeps it current. Before the first release it showed the "Soon" state and the build-from-source
-steps.
+Edit both `src/i18n/en.ts` and `src/i18n/zh.ts`. Shared styles live in `src/styles/site.css`, with separate files for the home page,
+inner pages and Starlight documentation. Check both languages and color schemes at desktop and mobile widths.
+
+The download page reads the latest release from GitHub during the daily build. If the API is unavailable, it uses
+the last verified download links in `src/lib/release.ts`. Update that snapshot, the localized release highlights and the
+changelog when refreshing the site for a new app version.
 
 ## Naming
 

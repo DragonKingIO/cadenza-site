@@ -1,17 +1,18 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import Plush from './Plush.astro';
 import Icon from './Icon.astro';
-import { localized, REPO } from '../site';
-import { latestRelease } from '../lib/release';
+import { localized } from '../site';
+import { latestRelease, featuredVersion } from '../lib/release';
 import type { Content } from '../i18n/en';
 
 interface Props { t: Content }
 const { t } = Astro.props;
 const d = t.download;
 const release = await latestRelease();
-const primary = release?.dmg ?? release?.zip;
+const primary = release.dmg ?? release.zip;
 const mb = primary ? (primary.size / 1048576).toFixed(1) : null;
-const step1 = release ? d.step1Release : d.step1Source;
+const step1 = d.step1Release;
 ---
 
 <SiteLayout t={t} page="download" title={t.meta.downloadTitle} description={t.meta.downloadDesc} path="/download/">
@@ -24,30 +25,17 @@ const step1 = release ? d.step1Release : d.step1Source;
 	</section>
 	<div class="wrap dl">
 		<div class="verblock">
-			{release ? (
-				<>
-					<div class="ver">{release.version}</div>
-					<p class="meta">{d.released} {release.published}{mb ? ` · ${mb} ${d.sizeUnit}` : ''}</p>
-					<div class="actions">
-						<a class="btn primary" href={primary ? primary.url : release.pageUrl} rel="noopener"><Icon name="download" />{d.getBtn}</a>
-					</div>
-					<div class="links2">
-						<a href={release.pageUrl} rel="noopener">{d.notesLink}</a>
-						{release.zip && release.dmg && <a href={release.zip.url} rel="noopener">{d.zipLink}</a>}
-						{release.checksumsUrl && <a href={release.checksumsUrl} rel="noopener">{d.checksumLink}</a>}
-					</div>
-				</>
-			) : (
-				<>
-					<div class="ver soon">{d.soon}</div>
-					<p style="margin:0 0 16px"><span class="stamp">{d.stamp}</span></p>
-					<p class="meta">{d.noRelease}</p>
-					<div class="actions">
-						<a class="btn primary" href="#source"><Icon name="code" />{d.buildBtn}</a>
-						<a class="btn line" href={`${REPO}/releases`} rel="noopener"><Icon name="bell" />{d.watchBtn}</a>
-					</div>
-				</>
-			)}
+			<Plush name="mic" size={82} eager />
+			<div class="ver">{release.version}</div>
+			<p class="meta">{d.released} {release.published}{mb ? ` · ${mb} ${d.sizeUnit}` : ''}</p>
+			<div class="actions">
+				<a class="btn primary" href={primary ? primary.url : release.pageUrl} rel="noopener"><Icon name="download" />{d.getBtn}</a>
+			</div>
+			<div class="links2">
+				<a href={release.pageUrl} rel="noopener">{d.notesLink}</a>
+				{release.zip && release.dmg && <a href={release.zip.url} rel="noopener">{d.zipLink}</a>}
+				{release.checksumsUrl && <a href={release.checksumsUrl} rel="noopener">{d.checksumLink}</a>}
+			</div>
 		</div>
 
 		<div>
@@ -58,10 +46,11 @@ const step1 = release ? d.step1Release : d.step1Source;
 				<li><div><h3>{d.step3.title}</h3><p>{d.step3.text}</p></div></li>
 			</ol>
 
-			{release && release.notes.length > 0 && (
+			{release.version === featuredVersion && (
 				<>
 					<h3 class="minor">{d.whatsNew}</h3>
-					<ul class="notes">{release.notes.map((n) => <li>{n}</li>)}</ul>
+					<ul class="notes">{d.notes.map((n) => <li>{n}</li>)}</ul>
+					<a class="more" href={localized(t.lang, '/changelog/')}>{t.footer.links.changelog}<Icon name="arrow" /></a>
 				</>
 			)}
 
@@ -70,7 +59,7 @@ const step1 = release ? d.step1Release : d.step1Source;
 				{d.reqs.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
 			</dl>
 
-			<details class="src" id="source" open={!release}>
+			<details class="src" id="source">
 				<summary>{d.sourceSummary}</summary>
 				<p class="small" style="margin:0 0 12px">{d.sourceText}</p>
 				<pre class="code"><code>{d.sourceCode}</code></pre>
@@ -84,3 +73,11 @@ const step1 = release ? d.step1Release : d.step1Source;
 		</div>
 	</div>
 </SiteLayout>
+
+<script>
+	function openSourceInstructions() {
+		if (location.hash === '#source') document.querySelector<HTMLDetailsElement>('#source')!.open = true;
+	}
+	openSourceInstructions();
+	window.addEventListener('hashchange', openSourceInstructions);
+</script>

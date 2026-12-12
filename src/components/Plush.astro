@@ -1,0 +1,6 @@
+---
+import { href } from '../site';
+interface Props { name: string; size?: number; eager?: boolean }
+const {name, size = 72, eager = false} = Astro.props;
+---
+<img class="plush" src={href(`/plush/${name}.webp`)} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" alt="" />

@@ -16,6 +16,10 @@ verified with a checksum, and can be deleted at any time.
 | **SenseVoice** (recommended) | about 164 MB | Chinese, English, Japanese, Korean, Cantonese | Writes punctuation and formats numbers. Fast. |
 | FireRedASR2 (experimental) | about 520 MB download | Mandarin and English | In our tests its accuracy matched SenseVoice, but it writes no punctuation and is about four times slower. |
 | Parakeet TDT v3 (experimental) | about 490 MB download | 25 European languages | Has no Mandarin. |
+| Paraformer (experimental) | about 244 MB | Mandarin mixed with English words | Fast, without punctuation. |
+| Qwen3-ASR 0.6B (experimental) | about 879 MB | Mandarin, English, Cantonese, Japanese, Korean and more | Includes punctuation. A larger download with higher memory use. |
+
+The active model appears first. Check the installed count and the languages a model supports before switching. Cloud fallback requires a local model that covers the recognition language.
 
 Not sure which fits your voice? [Compare them with your own voice](../compare-models/).
 
@@ -23,8 +27,7 @@ Not sure which fits your voice? [Compare them with your own voice](../compare-mo
 
 The **Recognition settings** tab holds language, number formatting, voice-detection sensitivity and CPU use.
 
-- **Language.** "Automatic" lets SenseVoice guess for each clip. When the app is set to Chinese it uses Mandarin, because
-  the guess sometimes took short Mandarin for Japanese or Korean.
+- **Recognition language.** Choose the language you speak under the Mac’s built-in recognition. Local models and services with automatic language detection may use it as a hint. Changing the interface language does not change this choice.
 - **Voice-detection sensitivity.** Move toward "More sensitive" if you speak softly and the start gets cut off; toward
   "Fewer false starts" if background noise is treated as speech.
 - **Mixed numbers.** When a local model writes a number half in digits and half in Chinese numerals (`十0本`, `二0次`), Cadenza
@@ -32,7 +35,7 @@ The **Recognition settings** tab holds language, number formatting, voice-detect
 
 ## Cloud services (optional)
 
-iFLYTEK, Volcengine, Tencent Cloud, Alibaba Cloud, Baidu and Deepgram. You use your own account and credentials, which are
+Available providers include Deepgram, OpenAI, Groq, Google Cloud, Azure, AssemblyAI, ElevenLabs, iFLYTEK, Volcengine, Tencent Cloud, Alibaba Cloud and Baidu. You use your own account and credentials, which are
 stored in the macOS Keychain. **Audio is sent to the provider only after you agree for that provider.** Cancelling a
 recording stops further upload but cannot recall audio that was already sent.
 

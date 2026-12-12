@@ -1,101 +1,96 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from './Icon.astro';
+import Plush from './Plush.astro';
 import WorkflowSection from './WorkflowSection.astro';
 import { href, localized, REPO } from '../site';
-import { latestRelease } from '../lib/release';
+import { featuredVersion } from '../lib/release';
 import type { Content } from '../i18n/en';
 
 interface Props { t: Content }
 const { t } = Astro.props;
 const h = t.home;
-const linkTo = (target: string) => (target === 'repo' ? REPO : localized(t.lang, target));
-const release = await latestRelease();
+const link = (path: string) => localized(t.lang, path);
 ---
 
 <SiteLayout t={t} page="home" title={t.meta.homeTitle} description={t.meta.homeDesc} path="/">
 	<section class="wrap hero">
 		<div class="hero-text">
-			<h1 class="display">{t.name}</h1>
-			<p class="subtitle">{h.subtitle}</p>
+			<a class="whatsnew" href={link('/changelog/')}>
+				<strong>v{featuredVersion}</strong>{h.whatsNew}<Icon name="arrow" />
+			</a>
+			<h1 class="display">{h.lineOne}<br/><span>{h.lineTwo}</span></h1>
 			<p class="lede">{h.lede}</p>
 			<div class="actions">
-				<a class="btn primary" href={localized(t.lang, '/download/')}><Icon name="download" />{h.download}</a>
-				<a class="btn line" href={REPO} rel="noopener"><Icon name="code" />{h.github}</a>
+				<a class="btn primary" href={link('/download/')}><Icon name="download" />{h.download}</a>
+				<a class="btn play" href={href(h.video)} id="intro-link"><span aria-hidden="true"></span>{h.videoLabel}</a>
 			</div>
-			<a class="whatsnew" href={localized(t.lang, '/changelog/')}><span class="tag">{t.lang === 'zh' ? '新' : 'New'}</span>{h.whatsNew}<Icon name="arrow" /></a>
-			<p class="meta">{[...(release ? [`v${release.version}`] : []), ...h.meta].map((m, i) => <>{i > 0 && <span class="sep">/</span>}{m}</>)}</p>
+			<p class="meta">{h.meta}</p>
 		</div>
-		{/* Self-hosted, no third-party player. It plays muted and looping once the page is visible; with reduced motion or
-		    save data, or without JavaScript, the poster and native controls stay and nothing is downloaded until play. */}
-		<figure class="intro">
-			<video controls muted loop playsinline preload="none" poster={href('/video/intro-poster.jpg')} aria-label={h.videoLabel} width="1920" height="1080">
-				<source src={href(h.video)} type="video/mp4" />
-			</video>
-			<button class="sound" type="button" aria-pressed="false" hidden>
-				<span class="off"><Icon name="volume" />{h.soundOn}</span>
-				<span class="on"><Icon name="mute" />{h.soundOff}</span>
-			</button>
-		</figure>
+		<div class="sculpture" aria-hidden="true">
+			<img src={href('/plush/voice-1440.webp')} alt="" width="1440" height="1067" fetchpriority="high"
+				srcset={`${href('/plush/voice-720.webp')} 720w, ${href('/plush/voice-1440.webp')} 1440w`}
+				sizes="(max-width: 790px) 92vw, (max-width: 1280px) 51vw, 640px" />
+		</div>
+	</section>
+
+	<dialog id="intro" aria-label={h.videoLabel}>
+		<form method="dialog"><button aria-label={h.close}><Icon name="x" /></button></form>
+		<video controls playsinline preload="none" aria-label={h.videoLabel} width="1920" height="1080">
+			<source src={href(h.video)} type="video/mp4" />
+			<a href={href(h.video)}>{h.videoLabel}</a>
+		</video>
+	</dialog>
+
+	<section class="wrap highlights" aria-label={t.nav.features}>
+		{h.highlights.map(item => <a href={link(item.href)}>
+			<Plush name={item.icon} size={80} eager />
+			<div><h2>{item.title}</h2><p>{item.text}</p></div>
+		</a>)}
 	</section>
 
 	<WorkflowSection t={t} />
 
-	<section class="s wrap">
-		<p class="kicker">{h.enginesKicker}</p>
-		<h2 class="h2">{h.enginesTitle}</h2>
-		<div class="engines">
-			<div class="panel local">
-				<h3><Icon name="lock" />{h.localTitle}</h3>
-				<ul class="chips">{h.localItems.map((x) => <li>{x}</li>)}</ul>
-				<p>{h.localNote}</p>
-			</div>
-			<div class="panel">
-				<h3><Icon name="cloud" />{h.cloudTitle}</h3>
-				<ul class="chips">{h.cloudItems.map((x) => <li>{x}</li>)}</ul>
-				<p>{h.cloudNote}</p>
-			</div>
+	<section class="wrap choices">
+		<div>
+			<Plush name="layers" size={94} />
+			<h2>{h.localTitle}</h2>
+			<p>{h.localNote}</p>
+			<ul class="chips">{['SenseVoice', 'Paraformer', 'Qwen3-ASR 0.6B', 'Parakeet TDT v3', 'FireRedASR2'].map(model => <li>{model}</li>)}</ul>
+			<a class="more" href={link('/compare-models/')}>{h.compare}<Icon name="arrow" /></a>
 		</div>
-		<p class="after">{h.enginesNote} <a href={localized(t.lang, '/privacy/')}>{h.privacyLink}<Icon name="arrow" /></a></p>
+		<div>
+			<Plush name="talk" size={94} />
+			<h2>{h.cloudTitle}</h2>
+			<p>{h.cloudNote}</p>
+			<p>{h.enginesNote}</p>
+			<a class="more" href={link('/privacy/')}>{h.privacyLink}<Icon name="arrow" /></a>
+		</div>
 	</section>
 
-	<section class="band">
-		<div class="wrap os">
-			<div>
-				<p class="kicker">{h.openKicker}</p>
-				<h2 class="h2">{h.openTitle}</h2>
-				<p class="sub">{h.openText}</p>
-				<div class="oslinks">
-					{h.openLinks.map((l) => (
-						<a class="oslink" href={linkTo(l.href)} rel={l.href === 'repo' ? 'noopener' : undefined}>
-							<b><Icon name={l.icon} />{l.title}</b>
-							<span>{l.text}</span>
-						</a>
-					))}
-				</div>
-			</div>
-			<div class="term" role="group" aria-label={h.buildLabel}>
-				<div class="tb"><i></i><i></i><i></i><em>{h.buildLabel}</em></div>
-				<pre><code>{h.buildCode.split('\n').map((line) => <span class="ln"><span class="prompt">$</span>{line}</span>)}</code></pre>
+	<section class="wrap open-source">
+		<Plush name="code" size={88} />
+		<div>
+			<h2>{h.openTitle}</h2>
+			<p>{h.openText}</p>
+			<div class="oslinks">
+				{h.openLinks.map(l => <a class="more" href={l.href === 'repo' ? REPO : link(l.href)}>{l.title}<Icon name="arrow" /></a>)}
 			</div>
 		</div>
 	</section>
 </SiteLayout>
 
 <script>
-	const video = document.querySelector<HTMLVideoElement>('.intro video');
-	const sound = document.querySelector<HTMLButtonElement>('.intro .sound');
-	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as any).connection?.saveData === true;
-	if (video && sound && !calm) {
-		// Browsers refuse to start a video in a hidden tab, so wait until the page is visible. If playing is refused anyway,
-		// the native controls stay.
-		const start = () => video.play().then(() => { video.controls = false; sound.hidden = false; }).catch(() => {});
-		if (document.hidden) document.addEventListener('visibilitychange', start, { once: true });
-		else start();
-		sound.addEventListener('click', () => {
-			video.muted = !video.muted;
-			if (!video.muted && video.paused) video.play();
-			sound.setAttribute('aria-pressed', String(!video.muted));
-		});
-	}
+	const dialog = document.querySelector<HTMLDialogElement>('#intro')!;
+	const video = dialog.querySelector('video')!;
+	document.querySelector('#intro-link')?.addEventListener('click', (event) => {
+		if (!dialog.showModal) return;
+		event.preventDefault();
+		dialog.showModal();
+		video.play().catch(() => { /* native playback controls remain available */ });
+	});
+	dialog.addEventListener('close', () => video.pause());
+	dialog.addEventListener('click', (event) => {
+		if (event.target === dialog) dialog.close();
+	});
 </script>

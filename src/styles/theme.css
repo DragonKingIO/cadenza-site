@@ -1,27 +1,42 @@
-/* Cadenza brand colors: primary #185C53, paper #FAF8F3, ink #172C29 (from the brand theme). */
+@import '@fontsource-variable/nunito';
+
 :root {
-	--sl-color-accent-low: #d6e3dd;
-	--sl-color-accent: #185c53;
-	--sl-color-accent-high: #0f3f38;
+	--sl-font: 'Nunito Variable', ui-rounded, -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
+	--sl-color-accent-low: #dce8ff;
+	--sl-color-accent: #365fb7;
+	--sl-color-accent-high: #193e88;
 }
 :root[data-theme='light'] {
-	--sl-color-bg: #faf8f3;
-	--sl-color-bg-nav: #faf8f3;
-	--sl-color-bg-sidebar: #f4f1e9;
-	--sl-color-text: #172c29;
-	--sl-color-text-accent: #185c53;
-	--sl-color-black: #faf8f3;
-	--sl-color-white: #172c29;   /* Starlight's light theme uses "white" for headings, so it must be the dark ink color */
-	--sl-color-hairline: #d6e3dd;
+	--sl-color-bg: #fbfcff;
+	--sl-color-bg-nav: #f4f8ff;
+	--sl-color-bg-sidebar: #edf3fd;
+	--sl-color-text: #324562;
+	--sl-color-text-accent: #2e56a8;
+	--sl-color-black: #fbfcff;
+	--sl-color-white: #182b4d;
+	--sl-color-hairline: #dce6f5;
 }
 :root[data-theme='dark'] {
-	--sl-color-accent-low: #123f39;
-	--sl-color-accent: #3fa597;
-	--sl-color-accent-high: #a9ddd3;
-	--sl-color-text-accent: #6fc4b6;
+	--sl-color-bg: #111a2b;
+	--sl-color-bg-nav: #17253c;
+	--sl-color-bg-sidebar: #162238;
+	--sl-color-text: #cedcf3;
+	--sl-color-black: #111a2b;
+	--sl-color-white: #f6f9ff;
+	--sl-color-accent-low: #233d6a;
+	--sl-color-accent: #98baff;
+	--sl-color-accent-high: #d6e4ff;
+	--sl-color-text-accent: #a9c7ff;
+	--sl-color-hairline: #2d405c;
 }
-.hero img { max-width: 160px; }
-.site-title img { height: 1.6rem; width: auto; }
+.site-title { font-weight: 920; color: var(--sl-color-white); }
+.site-title img { height: 2.35rem; width: auto; }
+.sidebar-content a { border-radius: 12px; font-weight: 650; padding-block: .42rem; }
+.sidebar-content a[aria-current='page'] { color: #fff; background: #365fb7; font-weight: 820; }
+.sidebar-content summary, .sl-markdown-content strong { font-weight: 800; }
+h1, .sl-markdown-content :is(h2,h3,h4) { font-weight: 880; letter-spacing: -.015em; }
+.sl-markdown-content a { text-underline-offset: 3px; }
+.sl-markdown-content .starlight-aside { border-radius: 14px; }
 
 /* Balance the reading area within the space left by the navigation. The outline
    stays in a compact column at the right edge, rather than leaving unused space

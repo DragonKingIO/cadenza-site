@@ -33,17 +33,32 @@ uploaded. **SenseVoice** is recommended; the app downloads it for you.
 | Accessibility | Find the text field and type the result |
 | Input Monitoring | Detect the global shortcut |
 | Speech Recognition | Only if you choose Apple's built-in recognition |
+| Screen Recording | Optional, for screenshots and text recognition from the screen. |
+
+Launch the app from Applications before granting permissions. If the app is missing from a permission list, use the setup guide or **Settings → Privacy** to open the relevant pane. Drag the app icon from the helper panel into the list.
 
 Settings → Privacy shows the state of each one. If the shortcut page says a permission is "on but not working", see
 [Shortcuts and permissions](../shortcuts-and-permissions/).
 
 ## 4. Dictate
 
-1. Click into any text field.
+1. Click in a regular text field, such as a new note.
 2. **Hold your shortcut** (Left Option by default), speak, then release.
 3. The text is typed at the cursor. If it cannot be typed, the app keeps it so you can copy it.
 
 Press **Esc** to cancel a recording. You can change the shortcut, or use "tap to start, tap to stop", on the Shortcut page.
+
+## Find the controls
+
+Cadenza runs in the menu bar by default. Click or right-click its icon to switch microphones or engines, copy the last result or open Settings. Option-click for the classic menu. To show the Dock icon, go to **Settings → General**.
+
+The plush waveform follows your voice while you record. After you let go, a label shows that recognition is underway. Change the indicator in **Settings → General**.
+
+## Interface and recognition languages
+
+The app has ten interface languages. English and Simplified Chinese have been reviewed. Traditional Chinese, Japanese, Korean, German, Spanish, French, Brazilian Portuguese and Russian are machine translations awaiting native-speaker review. The privacy notice and terms are available in English and Simplified Chinese.
+
+Set the language you speak separately in **Settings → Speech**. Check the [model list](../engines/) for language coverage. Changing the interface language leaves this choice intact.
 
 ## Next
 
